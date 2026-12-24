@@ -23,10 +23,18 @@ updates:
       # Pinned to 6.0.x until typescript-eslint supports newer (PLAN.md §3).
       - dependency-name: typescript
         update-types: [version-update:semver-major, version-update:semver-minor]
+      # Stay on Node 24 (LTS, matches .nvmrc). Move majors on purpose, not by bot.
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: docker
     directories: [/apps/api, /apps/web]
     schedule: { interval: weekly }
+    ignore:
+      # Node 24 is the LTS line this repo targets (.nvmrc). Patch and digest
+      # updates still come through.
+      - dependency-name: node
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: docker-compose
     directory: /
