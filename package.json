@@ -1,0 +1,15 @@
+{
+  "name": "prefs",
+  "private": true,
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "supabase": "supabase"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "supabase": "^3.8.0"
+  }
+}
