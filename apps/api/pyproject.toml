@@ -58,6 +58,7 @@ ignore = ["PLR2004"]
 strict = true
 python_version = "3.14"
 files = ["src", "tests", "scripts"]
+plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
 module = ["testcontainers.*"]

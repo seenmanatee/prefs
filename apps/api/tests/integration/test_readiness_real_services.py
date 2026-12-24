@@ -8,11 +8,11 @@ from collections.abc import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
-from testcontainers.postgres import PostgresContainer
-from testcontainers.redis import RedisContainer
+from testcontainers.community.postgres import PostgresContainer
+from testcontainers.community.redis import RedisContainer
 
 from prefs.core.config import Settings
-from prefs.core.health import check_postgres, check_redis
+from prefs.core.health import DependencyUnavailableError, check_postgres, check_redis
 from prefs.main import create_app
 
 pytestmark = pytest.mark.integration
@@ -42,13 +42,13 @@ async def test_redis_check_passes_against_real_redis(redis_url: str) -> None:
 
 @pytest.mark.anyio
 async def test_postgres_check_raises_when_unreachable() -> None:
-    with pytest.raises(OSError):
+    with pytest.raises(DependencyUnavailableError):
         await check_postgres("postgresql://x:x@127.0.0.1:1/x")
 
 
 @pytest.mark.anyio
 async def test_redis_check_raises_when_unreachable() -> None:
-    with pytest.raises(OSError):
+    with pytest.raises(DependencyUnavailableError):
         await check_redis("redis://127.0.0.1:1/0")
 
 

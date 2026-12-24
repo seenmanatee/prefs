@@ -20,7 +20,15 @@ def test_health_operations_have_stable_names(app: FastAPI) -> None:
 def test_readiness_documents_its_503_problem_response(app: FastAPI) -> None:
     responses = _schema(app)["paths"]["/health/ready"]["get"]["responses"]
 
-    assert "application/problem+json" in responses["503"]["content"]
+    assert set(responses["503"]["content"]) == {"application/problem+json"}
+
+
+def test_problem_schema_is_published_in_components(app: FastAPI) -> None:
+    schemas = _schema(app)["components"]["schemas"]
+
+    assert {"type", "title", "status", "detail", "instance", "request_id"} <= set(
+        schemas["Problem"]["properties"]
+    )
 
 
 def test_schema_has_title_and_version(app: FastAPI) -> None:
