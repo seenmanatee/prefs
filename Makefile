@@ -11,7 +11,7 @@ export
 API := apps/api
 UV := uv run --directory $(API)
 
-.PHONY: help setup services dev api web test test-integration lint format gen contract check eval down
+.PHONY: help setup services dev api web test test-api test-web test-integration lint lint-api lint-web format gen contract check eval down
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -36,17 +36,25 @@ api: ## Run only the API, with reload
 web: ## Run only the web app
 	pnpm --filter web dev
 
-test: ## Unit tests (API and web)
-	$(UV) pytest
+test: test-api test-web ## Unit tests (API and web)
+
+test-api: ## API unit tests with coverage
+	$(UV) pytest --cov --cov-report=term-missing:skip-covered
+
+test-web: ## Web unit tests
 	pnpm --filter web test
 
 test-integration: ## API tests against real Postgres and Redis containers
 	$(UV) pytest -m integration
 
-lint: ## Ruff, mypy, ESLint and TypeScript
+lint: lint-api lint-web ## Ruff, mypy, ESLint and TypeScript
+
+lint-api: ## Ruff and mypy
 	$(UV) ruff check .
 	$(UV) ruff format --check .
 	$(UV) mypy
+
+lint-web: ## ESLint and TypeScript (web and generated client)
 	pnpm --filter web lint
 	pnpm --filter web typecheck
 	pnpm --filter @prefs/api-client typecheck

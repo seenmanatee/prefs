@@ -1,0 +1,14 @@
+# Root context is used by apps/web/Dockerfile.
+**/node_modules
+**/.next
+**/.venv
+**/__pycache__
+.git
+.env
+.env.*
+!.env.example
+apps/api
+supabase
+docs
+evals
+labs

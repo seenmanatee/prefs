@@ -30,6 +30,13 @@ make dev     # local services + API on :8000 + web on :3000
 make check   # what CI runs: lint, types, tests, contract
 ```
 
+| Local URL | What |
+|---|---|
+| http://localhost:3000 | Web app |
+| http://localhost:8000/docs | API docs (OpenAPI) |
+| http://localhost:55323 | Supabase Studio (prefs uses ports 553xx, not the CLI's 543xx) |
+| http://localhost:6006 | Phoenix, AI traces |
+
 ## Working in this repo
 
 Read [AGENTS.md](AGENTS.md) first. The short version: **tests first**, verify before claiming done, never commit secrets, regenerate the client instead of editing it.
