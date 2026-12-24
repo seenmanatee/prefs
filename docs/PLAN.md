@@ -1,8 +1,8 @@
 # Prefs: MVP plan
 
-Draft 3, 2026-12-19. "Prefs" is a working name taken from the folder. Nothing has been built or installed yet.
+Draft 4, 2026-12-24. "Prefs" is a working name taken from the folder. **Phase 0 is built** ([PR #1](https://github.com/seenmanatee/prefs/pull/1)).
 
-**Decided so far:** D1 service boundaries, D2 backend language and D6 login. See the [decision records](adr/README.md).
+**Decided so far:** D1 service boundaries, D2 backend language, D5 items in many folders, D6 login and D7 access rules. Answered: Q1 (public, social), Q4 (comparisons), Q7, Q10, Q12. See the [decision records](adr/README.md).
 
 **Still yours to do:** answer the [clarification questions](#13-clarification-questions) and make the remaining [design choices](#14-design-choices-for-you-to-make). Everything before those sections describes the design you would get by accepting every default.
 
@@ -39,7 +39,9 @@ You photograph something, label it, file it in a folder and rank it against the 
 5. Rank items with "which do you prefer?" comparisons, giving a 0–10 score and an S/A/B/C/D tier
 6. Ask the assistant for recommendations drawn from your own items
 
-**Out for now:** friends and sharing, public profiles, native mobile app, recommending things you have never logged, payments, notifications.
+**Out for now:** native mobile app, recommending things you have never logged, payments, notifications.
+
+**Social comes right after the MVP (Q1).** The app will be public, with sharing, but social features are built as Phase 8 so the MVP stays reachable. Phase 1 still prepares for it: public sign-up hardening, a `visibility` column on folders (default `private`), and access rules written so "shared with me" is a new rule, not a rewrite. See Q13 for the open scope question.
 
 **The MVP is done when** a new user can sign up, add ten candies with photos, rank them, ask "what should I have today, maybe chocolate?" and get a correct answer that matches their rankings. This must run on your laptop from a clean clone, with all tests passing.
 
@@ -155,12 +157,13 @@ If AI is slow or down, the item still saves. Every AI step is an enhancement, ne
 | Table | Key columns | Notes |
 |---|---|---|
 | `profiles` | `id` (same as the auth user), `display_name` | |
-| `folders` | `id`, `owner_id`, `name`, `deleted_at` | Name unique per owner, ignoring case |
-| `items` | `id`, `owner_id`, `folder_id`, `label`, `notes`, `attributes` (JSONB), `search_text` (tsvector) | One folder per item |
+| `folders` | `id`, `owner_id`, `name`, `visibility`, `deleted_at` | Name unique per owner, ignoring case. `visibility` is `private` until Phase 8 |
+| `items` | `id`, `owner_id`, `label`, `notes`, `attributes` (JSONB), `search_text` (tsvector) | Not tied to one folder ([ADR 4](adr/0004-items-in-many-folders.md)) |
+| `folder_items` | `folder_id` + `item_id` (key), `added_at` | Which folders an item is filed in. Both must belong to the same owner |
 | `photos` | `id`, `item_id`, `storage_key`, `status`, `sha256` | `pending → uploaded → processing → ready / failed` |
-| `rankings` | `item_id` + `folder_id` (key), `sentiment`, `position` | Source of truth for order. See D5 for the key |
+| `rankings` | `folder_id` + `item_id` (key), `sentiment`, `position` | Source of truth for order, one per item per folder |
 | `comparisons` | `folder_id`, `winner_id`, `loser_id`, `created_at` | Append-only, never edited |
-| `ranking_sessions` | `item_id`, `low`, `high`, `folder_version` | Progress through one set of questions |
+| `ranking_sessions` | `folder_id`, `item_id`, `low`, `high`, `folder_version` | Progress through one set of questions |
 | `item_embeddings` | `item_id`, `model`, `content_hash`, `embedding` | Records the model, so you can re-embed safely |
 | `conversations`, `messages` | `owner_id`, `role`, `content` | Chat history is kept on the server |
 | `ai_runs` | `feature`, `model`, `prompt_version`, token counts, `cost_usd`, `latency_ms`, `trace_id` | One row per AI run |
@@ -395,8 +398,13 @@ Each phase ends with something that works. I have not given dates because they d
 **Build:** web on Vercel, database on hosted Supabase, API and worker on a container host, staging and production environments, automated deploys.
 **Notes:** Vercel can run FastAPI, but functions stop after 300 seconds on the free plan, so the always-on worker needs a container host. Vercel's free plan is for personal, non-commercial use. Supabase's free projects pause after a week without activity.
 
+### Phase 8: Social (after the MVP)
+**Build:** public profiles, follow or friend, sharing a folder (view only), seeing a friend's tiers, reporting and blocking, abuse limits on sign-up and uploads.
+**Done when:** visibility rules have cross-user tests for every combination of owner, friend, stranger and logged-out visitor, in both the API and row-level security.
+**You learn:** authorization models, privacy by default, abuse prevention.
+
 ### Later
-Expo mobile app using the same API, friends and shared folders, suggestions for new things, duplicate detection from photos, an MCP server so other AI apps can query your preferences, and a learned preference model.
+Expo mobile app using the same API, suggestions for new things, duplicate detection from photos, an MCP server so other AI apps can query your preferences, and a learned preference model.
 
 ---
 
@@ -442,18 +450,19 @@ These are facts only you know. Short answers are fine, and the default applies t
 
 | # | Question | Default | What it affects |
 |---|---|---|---|
-| Q1 | **Who is it for:** just you, friends, or the public? Is anything social, such as sharing folders or seeing friends' rankings? | You and a few friends, everything private | Data model, access rules, privacy work |
+| Q1 | **Who is it for:** just you, friends, or the public? Is anything social, such as sharing folders or seeing friends' rankings? | **Answered: public, with social features** (Phase 8) | Data model, access rules, privacy work |
 | Q2 | **Should it recommend only things you have logged,** or new things too? | Only your own items | New things need web search or a product catalog, which is a much larger system |
 | Q3 | **Are folders all generic,** or do some need their own fields, such as flavor for candy or location for restaurants? | Generic, with AI-suggested attributes | Item schema, forms |
-| Q4 | **Does "Beli-style" mean the "which did you prefer?" comparisons,** or would a plain score do? | Comparisons | Choice D3 and all of Phase 3 |
+| Q4 | **Does "Beli-style" mean the "which did you prefer?" comparisons,** or would a plain score do? | **Answered: comparisons** | Choice D3 and all of Phase 3 |
 | Q5 | **Should AI identify the item from the photo,** or will you always label it yourself? | AI suggests, you confirm | Phase 4. Also whether photos go to an AI provider, with location data removed |
 | Q6 | **Should chat remember things?** Nothing, the current conversation, or your tastes over months? | The current conversation, with past chats saved | Chat storage, prompt size, cost |
-| Q7 | **What do you already know,** and how many hours a week do you have? Python, TypeScript, SQL, Docker? | None, please answer this one | Pace, and how much I explain |
+| Q7 | **What do you already know,** and how many hours a week do you have? Python, TypeScript, SQL, Docker? | **Answered: comfortable in one language**, newer to backend, Docker and CI. Hours per week still open | Pace, and how much I explain |
 | Q8 | **What can you spend per month** on AI and, later, hosting? Do you have Claude API access or a paid Claude plan? | $10 for AI. Local development has no hosting cost | Model choice (7.4) and D13 |
 | Q9 | **Is a phone-friendly web app enough at first,** or is a native app a firm goal? | Web first | When the Expo app starts |
-| Q10 | **How much code do you want to write yourself?** | I build the routine parts. You write the ranking, the agent loop and the evals, and I review | How every phase runs |
+| Q10 | **How much code do you want to write yourself?** | **Answered: the default.** I build the routine parts. You write the ranking, the agent loop and the evals, and I review | How every phase runs |
 | Q11 | **What is this for:** a portfolio, a certain kind of job, or a real product? | Portfolio quality | Choice D2 especially |
-| Q12 | **App name, and a public or private GitHub repo?** | "prefs", private | Phase 0 |
+| Q12 | **App name, and a public or private GitHub repo?** | **Answered:** "prefs", [public repo](https://github.com/seenmanatee/prefs), MIT | Phase 0 |
+| Q13 | **Must social features be in the first release,** or is Phase 8 (right after the MVP) fine? | Phase 8 | Whether the MVP (Phases 1–5) takes noticeably longer |
 
 ---
 
@@ -461,7 +470,7 @@ These are facts only you know. Short answers are fine, and the default applies t
 
 These are engineering decisions, and they are yours. The rest of this plan is written as if you picked every default, but a choice is only settled once it has a decision record.
 
-**How to use this section:** choose an option and write two or three sentences on why, including what you gave up. That becomes a decision record in `docs/adr/`. Disagreeing with a default is a good outcome if you can defend it. D1, D2 and D6 are decided, which is everything Phase 0 needs.
+**How to use this section:** choose an option and write two or three sentences on why, including what you gave up. That becomes a decision record in `docs/adr/`. Disagreeing with a default is a good outcome if you can defend it. D1, D2, D5, D6 and D7 are decided, which is everything Phase 1 needs.
 
 | # | Choice | Default | Status |
 |---|---|---|---|
@@ -469,9 +478,9 @@ These are engineering decisions, and they are yours. The rest of this plan is wr
 | D2 | Backend language | Python with FastAPI | **Decided: default.** [Record](adr/0002-backend-language.md) |
 | D3 | Rating method | Pairwise, placed by binary search | Open, decide before Phase 3 |
 | D4 | Tier rules | Fixed cutoffs, calculated on read | Open, decide before Phase 3 |
-| D5 | Items and folders | One folder per item | Open, decide before Phase 1 |
+| D5 | Items and folders | One folder per item | **Decided: many folders, ranked per folder.** [Record](adr/0004-items-in-many-folders.md) |
 | D6 | Authentication | Supabase Auth | **Decided: default.** [Record](adr/0003-authentication.md) |
-| D7 | Where access rules are enforced | API code and the database | Open, decide before Phase 1 |
+| D7 | Where access rules are enforced | API code and the database | **Decided: default.** [Record](adr/0005-access-control-in-api-and-database.md) |
 | D8 | Photo uploads | Direct to storage, validated afterwards | Open, decide before Phase 2 |
 | D9 | Photo labeling | Background queue, stored in Postgres | Open, decide before Phase 2 |
 | D10 | Assistant's answer format | Item IDs plus short text | Open, decide before Phase 5 |
