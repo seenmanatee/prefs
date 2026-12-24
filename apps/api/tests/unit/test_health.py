@@ -6,6 +6,8 @@ Readiness answers "can this instance serve traffic?" and checks Postgres and
 Redis, each with a timeout so one hung dependency cannot hang the probe.
 """
 
+import time
+
 import anyio
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -81,8 +83,11 @@ def test_ready_treats_a_hung_check_as_failed(app: FastAPI, client: TestClient) -
     # settings fixture sets ready_timeout_seconds=0.2
     _use_checks(app, {"postgres": _hang, "redis": _ok})
 
-    with anyio.fail_after(3):  # the probe itself must not hang
-        response = client.get("/health/ready")
+    started = time.monotonic()
+    response = client.get("/health/ready")
+    elapsed = time.monotonic() - started
+
+    assert elapsed < 2  # the probe gives up after the timeout, not after 10 s
 
     assert response.status_code == 503
     assert response.json()["checks"] == {"postgres": "error", "redis": "ok"}
