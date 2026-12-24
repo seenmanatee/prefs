@@ -1,0 +1,30 @@
+# Supporting services for local development. Postgres, Auth and Storage come
+# from the Supabase CLI (`pnpm supabase start`), not from this file.
+# Images are pinned by digest; Dependabot proposes updates.
+name: prefs
+
+services:
+  redis:
+    image: redis:8.6.10-alpine@sha256:5624857f9a20b7d187dcf8d14b2aa7a5e4bf853ffb8658ceb83b6dfa74d6ab22
+    ports:
+      - "127.0.0.1:6379:6379"
+    command: ["redis-server", "--save", "", "--appendonly", "no"]  # cache only: no persistence
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  phoenix:
+    # AI tracing UI (OpenTelemetry). Used from Phase 4; cheap to keep running.
+    image: arizephoenix/phoenix:version-23.3.0-nonroot@sha256:f1375228d1895e5f39b67966aad718450dd4beb791bf8bfcb2ddc92f50113786
+    ports:
+      - "127.0.0.1:6006:6006"   # UI and OTLP over HTTP
+      - "127.0.0.1:4317:4317"   # OTLP over gRPC
+    volumes:
+      - phoenix-data:/mnt/data
+    environment:
+      PHOENIX_WORKING_DIR: /mnt/data
+
+volumes:
+  phoenix-data:

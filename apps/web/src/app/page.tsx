@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { StatusCard } from "@/components/status-card";
@@ -7,6 +8,9 @@ import { getApiStatus } from "@/lib/api-status";
 const API_URL = process.env.API_URL ?? "http://127.0.0.1:8000";
 
 async function ApiStatus() {
+  // Health is per-request data: wait for a real request before fetching, so
+  // nothing in the fetch path (timers, IDs) runs during prerendering.
+  await connection();
   const status = await getApiStatus({ baseUrl: API_URL });
   return <StatusCard status={status} />;
 }
