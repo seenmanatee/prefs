@@ -1,0 +1,10 @@
+packages:
+  - apps/web
+  - packages/*
+
+# pnpm 11+ blocks dependency install scripts unless allowed here.
+# sharp ships prebuilt binaries; esbuild is used by vitest.
+allowBuilds:
+  sharp: false
+  unrs-resolver: false
+  esbuild: true
