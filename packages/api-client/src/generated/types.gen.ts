@@ -7,6 +7,76 @@ export type ClientOptions = {
 export type CheckStatus = 'ok' | 'error';
 
 /**
+ * Folder
+ */
+export type Folder = {
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * Visibility
+     */
+    visibility: 'private';
+};
+
+/**
+ * FolderCreate
+ */
+export type FolderCreate = {
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * FolderPage
+ */
+export type FolderPage = {
+    /**
+     * Data
+     */
+    data: Array<Folder>;
+    /**
+     * Next Cursor
+     */
+    next_cursor: string | null;
+};
+
+/**
+ * FolderUpdate
+ */
+export type FolderUpdate = {
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * HTTPValidationError
+ */
+export type HttpValidationError = {
+    /**
+     * Detail
+     */
+    detail?: Array<ValidationError>;
+};
+
+/**
  * HealthResponse
  */
 export type HealthResponse = {
@@ -79,6 +149,34 @@ export type ReadinessResponse = {
     status: 'ok';
 };
 
+/**
+ * ValidationError
+ */
+export type ValidationError = {
+    /**
+     * Context
+     */
+    ctx?: {
+        [key: string]: unknown;
+    };
+    /**
+     * Input
+     */
+    input?: unknown;
+    /**
+     * Location
+     */
+    loc: Array<string | number>;
+    /**
+     * Message
+     */
+    msg: string;
+    /**
+     * Error Type
+     */
+    type: string;
+};
+
 export type GetHealthData = {
     body?: never;
     path?: never;
@@ -119,6 +217,199 @@ export type GetReadinessResponses = {
 };
 
 export type GetReadinessResponse = GetReadinessResponses[keyof GetReadinessResponses];
+
+export type ListFoldersData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Cursor
+         */
+        cursor?: string | null;
+    };
+    url: '/v1/folders';
+};
+
+export type ListFoldersErrors = {
+    /**
+     * Invalid cursor
+     */
+    400: Problem;
+    /**
+     * Missing or invalid access token
+     */
+    401: Problem;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListFoldersError = ListFoldersErrors[keyof ListFoldersErrors];
+
+export type ListFoldersResponses = {
+    /**
+     * Successful Response
+     */
+    200: FolderPage;
+};
+
+export type ListFoldersResponse = ListFoldersResponses[keyof ListFoldersResponses];
+
+export type CreateFolderData = {
+    body: FolderCreate;
+    path?: never;
+    query?: never;
+    url: '/v1/folders';
+};
+
+export type CreateFolderErrors = {
+    /**
+     * Missing or invalid access token
+     */
+    401: Problem;
+    /**
+     * You already have a folder with that name
+     */
+    409: Problem;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateFolderError = CreateFolderErrors[keyof CreateFolderErrors];
+
+export type CreateFolderResponses = {
+    /**
+     * Successful Response
+     */
+    201: Folder;
+};
+
+export type CreateFolderResponse = CreateFolderResponses[keyof CreateFolderResponses];
+
+export type DeleteFolderData = {
+    body?: never;
+    path: {
+        /**
+         * Folder Id
+         */
+        folder_id: string;
+    };
+    query?: never;
+    url: '/v1/folders/{folder_id}';
+};
+
+export type DeleteFolderErrors = {
+    /**
+     * Missing or invalid access token
+     */
+    401: Problem;
+    /**
+     * No such folder (or not yours)
+     */
+    404: Problem;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteFolderError = DeleteFolderErrors[keyof DeleteFolderErrors];
+
+export type DeleteFolderResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteFolderResponse = DeleteFolderResponses[keyof DeleteFolderResponses];
+
+export type GetFolderData = {
+    body?: never;
+    path: {
+        /**
+         * Folder Id
+         */
+        folder_id: string;
+    };
+    query?: never;
+    url: '/v1/folders/{folder_id}';
+};
+
+export type GetFolderErrors = {
+    /**
+     * Missing or invalid access token
+     */
+    401: Problem;
+    /**
+     * No such folder (or not yours)
+     */
+    404: Problem;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetFolderError = GetFolderErrors[keyof GetFolderErrors];
+
+export type GetFolderResponses = {
+    /**
+     * Successful Response
+     */
+    200: Folder;
+};
+
+export type GetFolderResponse = GetFolderResponses[keyof GetFolderResponses];
+
+export type RenameFolderData = {
+    body: FolderUpdate;
+    path: {
+        /**
+         * Folder Id
+         */
+        folder_id: string;
+    };
+    query?: never;
+    url: '/v1/folders/{folder_id}';
+};
+
+export type RenameFolderErrors = {
+    /**
+     * Missing or invalid access token
+     */
+    401: Problem;
+    /**
+     * No such folder (or not yours)
+     */
+    404: Problem;
+    /**
+     * You already have a folder with that name
+     */
+    409: Problem;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RenameFolderError = RenameFolderErrors[keyof RenameFolderErrors];
+
+export type RenameFolderResponses = {
+    /**
+     * Successful Response
+     */
+    200: Folder;
+};
+
+export type RenameFolderResponse = RenameFolderResponses[keyof RenameFolderResponses];
 
 export type GetMeData = {
     body?: never;
