@@ -56,11 +56,13 @@ ignore = ["PLR2004"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "PLR2004"]
+# Migrations are raw SQL by design; the schema name is a constant, not input.
+"migrations/**" = ["S608"]
 
 [tool.mypy]
 strict = true
 python_version = "3.14"
-files = ["src", "tests", "scripts"]
+files = ["src", "tests", "scripts", "migrations"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]

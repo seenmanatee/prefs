@@ -101,7 +101,8 @@ def test_app_role_cannot_bypass_rls_or_own_tables(admin: psycopg.Connection) -> 
         "SELECT tableowner FROM pg_tables WHERE schemaname = 'app' AND tablename = 'folders'"
     ).fetchone()
     forced = admin.execute(
-        "SELECT relrowsecurity, relforcerowsecurity FROM pg_class WHERE oid = 'app.folders'::regclass"
+        "SELECT relrowsecurity, relforcerowsecurity FROM pg_class"
+        " WHERE oid = 'app.folders'::regclass"
     ).fetchone()
 
     assert role == (False, False, False)
@@ -112,9 +113,7 @@ def test_app_role_cannot_bypass_rls_or_own_tables(admin: psycopg.Connection) -> 
 
 def test_nothing_is_created_in_the_public_schema(admin: psycopg.Connection) -> None:
     # Supabase's REST API exposes `public`; our tables (and Alembic's) stay out.
-    tables = admin.execute(
-        "SELECT tablename FROM pg_tables WHERE schemaname = 'public'"
-    ).fetchall()
+    tables = admin.execute("SELECT tablename FROM pg_tables WHERE schemaname = 'public'").fetchall()
 
     assert tables == []
 

@@ -32,11 +32,11 @@ def database_url() -> Iterator[str]:
 
 
 @pytest.fixture
-def db(database_url: str) -> Iterator[str]:
+def db(database_url: str) -> str:
     """A migrated database with empty app tables. Yields its URL."""
     with psycopg.connect(database_url, autocommit=True) as conn:
         conn.execute("TRUNCATE app.folders")
-    yield database_url
+    return database_url
 
 
 @pytest.fixture
