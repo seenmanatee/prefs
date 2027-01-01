@@ -28,11 +28,13 @@ Needs Docker Desktop (running), [uv](https://docs.astral.sh/uv/), [pnpm](https:/
 make setup   # install dependencies, create .env
 make dev     # local services + API on :8000 + web on :3000
 make check   # what CI runs: lint, types, tests, contract
+make e2e     # browser journeys against the running stack (after `make dev`)
 ```
 
 | Local URL | What |
 |---|---|
-| http://localhost:3000 | Web app |
+| http://127.0.0.1:3000 | Web app (use this host: email links point here, and cookies don't carry over from `localhost`) |
+| http://127.0.0.1:55324 | Mailpit: sign-up and password-reset emails sent locally land here |
 | http://localhost:8000/docs | API docs (OpenAPI) |
 | http://localhost:55323 | Supabase Studio (prefs uses ports 553xx, not the CLI's 543xx) |
 | http://localhost:6006 | Phoenix, AI traces |

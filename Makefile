@@ -11,7 +11,7 @@ export
 API := apps/api
 UV := uv run --directory $(API)
 
-.PHONY: help setup services dev api web test test-api test-web test-integration lint lint-api lint-web format gen contract check eval down migrate
+.PHONY: help setup services dev api web test test-api test-web test-integration lint lint-api lint-web format gen contract check eval down migrate e2e
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -46,6 +46,9 @@ test-api: ## API unit tests with coverage
 
 test-web: ## Web unit tests
 	pnpm --filter web test
+
+e2e: ## Browser journeys against the real stack (run `make services migrate` first)
+	pnpm --filter web exec playwright test
 
 test-integration: ## API tests against real Postgres and Redis containers
 	$(UV) pytest -m integration

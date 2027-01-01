@@ -36,6 +36,8 @@ Module rule (from the plan): each API module owns its tables and exposes a servi
 | `make dev` | Start Redis, Phoenix and Supabase, then the API (:8000) and web (:3000) |
 | `make test` | Unit tests for API and web |
 | `make test-integration` | API tests against real Postgres and Redis (needs Docker) |
+| `make migrate` | Apply database migrations (Alembic); `make dev` runs it |
+| `make e2e` | Playwright browser journeys against the running local stack (`E2E_WEB_PORT` if 3000 is busy) |
 | `make lint` | Ruff, mypy, ESLint, TypeScript |
 | `make gen` | Regenerate `openapi.json` and the TypeScript client |
 | `make check` | Everything CI runs, locally: lint, tests, contract check |

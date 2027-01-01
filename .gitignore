@@ -34,3 +34,8 @@ supabase/.temp/
 
 # Claude Code: personal settings stay local; shared skills are committed
 .claude/settings.local.json
+
+# Playwright output
+apps/web/test-results/
+apps/web/playwright-report/
+apps/web/blob-report/

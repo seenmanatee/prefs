@@ -10,9 +10,9 @@ A visitor can sign up, verify their email, log in, reset a forgotten password an
 
 - The cross-user test suite proves user A cannot see or change anything of user B's: through the API, and directly in Postgres with row-level security.
 
-## Open questions: defaults applied, change any of them
+## Open questions: answered
 
-The build uses the **default** for each. Answer only where you disagree.
+Built with the defaults below; on 2027-01-01 the owner kept all of them, closed Dependabot #8 (ignore rule in PR #10), approved Playwright for the e2e journeys, and kept the web app on port 3000.
 
 | # | Question | Default used | Easy to change later? |
 |---|---|---|---|
@@ -73,6 +73,7 @@ The build uses the **default** for each. Answer only where you disagree.
 
 ## Risks and checks
 
-- Local email confirmation links must point at the web app (`/auth/confirm?token_hash=...`) for a server-side flow: needs custom email templates. Checked in step 4.
+- Local email confirmation links must point at the web app (`/auth/confirm?token_hash=...`) for a server-side flow: needs custom email templates. Done in step 4 (`supabase/templates/`).
+- Port 3000 is shared with another local project. E2E tests rewrite email links onto `E2E_WEB_PORT`, so `make e2e` works either way.
 - Supabase's `postgres` role is not a superuser. `GRANT prefs_app TO CURRENT_USER` must work there and in plain Postgres (tests). Checked in step 2.
 - E2E in CI needs the Supabase stack (several images); if too slow, run it on `main` only.
