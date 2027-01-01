@@ -17,7 +17,7 @@ services:
 
   phoenix:
     # AI tracing UI (OpenTelemetry). Used from Phase 4; cheap to keep running.
-    image: arizephoenix/phoenix:version-23.3.0-nonroot@sha256:f1375228d1895e5f39b67966aad718450dd4beb791bf8bfcb2ddc92f50113786
+    image: arizephoenix/phoenix:version-23.5.0-nonroot@sha256:6a79d7d517f746564c635bc3ddb06475b44a40c3a510b04da7a6f9cff78b6259
     ports:
       - "127.0.0.1:6006:6006"   # UI and OTLP over HTTP
       - "127.0.0.1:4317:4317"   # OTLP over gRPC
