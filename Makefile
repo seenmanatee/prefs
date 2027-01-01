@@ -25,6 +25,7 @@ services: ## Start Redis, Phoenix and Supabase (needs Docker running)
 	@docker info >/dev/null 2>&1 || (echo "Docker is not running: open Docker Desktop first" && exit 1)
 	docker compose up -d --wait
 	pnpm exec supabase start
+	python3 scripts/wait_for_auth_templates.py
 
 migrate: ## Apply database migrations (Alembic) to DATABASE_URL
 	$(UV) alembic upgrade head
