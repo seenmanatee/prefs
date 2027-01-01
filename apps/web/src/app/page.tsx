@@ -1,11 +1,10 @@
+import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { StatusCard } from "@/components/status-card";
+import { API_URL } from "@/lib/api";
 import { getApiStatus } from "@/lib/api-status";
-
-// Server-only: the browser never sees the API's internal address.
-const API_URL = process.env.API_URL ?? "http://127.0.0.1:8000";
 
 async function ApiStatus() {
   // Health is per-request data: wait for a real request before fetching, so
@@ -33,6 +32,14 @@ export default function Home() {
           Photograph it. Rank it. Ask what you like.
         </p>
       </div>
+      <nav className="flex gap-4">
+        <Link href="/login" className="rounded-md bg-zinc-900 px-4 py-2 font-medium text-white dark:bg-zinc-100 dark:text-zinc-900">
+          Log in
+        </Link>
+        <Link href="/signup" className="rounded-md border border-zinc-300 px-4 py-2 font-medium dark:border-zinc-700">
+          Sign up
+        </Link>
+      </nav>
       {/* The status is fetched per request, so it streams in behind a fallback
           (required by Next.js Cache Components for uncached data). */}
       <Suspense fallback={<StatusSkeleton />}>

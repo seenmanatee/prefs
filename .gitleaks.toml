@@ -1,0 +1,8 @@
+# gitleaks reads this from the repo root (CI's "Secret scan" job and local runs).
+# Keep the default rules; allow only specific, reviewed values.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Supabase CLI's fixed local publishable key: public by design, works only against a local stack"
+regexes = ['''sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH''']
