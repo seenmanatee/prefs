@@ -11,7 +11,7 @@ export
 API := apps/api
 UV := uv run --directory $(API)
 
-.PHONY: help setup services dev api web test test-api test-web test-integration lint lint-api lint-web format gen contract check eval down
+.PHONY: help setup services dev api web test test-api test-web test-integration lint lint-api lint-web format gen contract check eval down migrate
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -26,7 +26,10 @@ services: ## Start Redis, Phoenix and Supabase (needs Docker running)
 	docker compose up -d --wait
 	pnpm exec supabase start
 
-dev: services ## Start services, then the API (:8000) and web (:3000)
+migrate: ## Apply database migrations (Alembic) to DATABASE_URL
+	$(UV) alembic upgrade head
+
+dev: services migrate ## Start services, migrate, then the API (:8000) and web (:3000)
 	pnpm exec concurrently --kill-others --names api,web --prefix-colors blue,magenta \
 		"$(MAKE) --no-print-directory api" "$(MAKE) --no-print-directory web"
 
