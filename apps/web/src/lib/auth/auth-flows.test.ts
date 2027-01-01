@@ -95,7 +95,7 @@ describe("signUp", () => {
 
     const result = await signUp(auth, form(GOOD));
 
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       status: "error",
       message: "Too many attempts. Wait a minute and try again.",
     });
@@ -106,7 +106,7 @@ describe("signUp", () => {
 
     const result = await signUp(auth, form(GOOD));
 
-    expect(result).toEqual({ status: "error", message: "Something went wrong. Try again." });
+    expect(result).toMatchObject({ status: "error", message: "Something went wrong. Try again." });
   });
 
   it("treats a thrown network error like any other failure", async () => {
@@ -114,7 +114,33 @@ describe("signUp", () => {
 
     const result = await signUp(auth, form(GOOD));
 
-    expect(result).toEqual({ status: "error", message: "Something went wrong. Try again." });
+    expect(result).toMatchObject({ status: "error", message: "Something went wrong. Try again." });
+  });
+});
+
+describe("keeping the typed email after a failed submit", () => {
+  // React resets a form after its action runs; the page refills the email
+  // from the state, so only the password has to be typed again.
+  it.each([
+    ["signUp", () => signUp(fakeAuth(), form({ ...GOOD, password: "short" }))],
+    [
+      "logIn",
+      () =>
+        logIn(
+          fakeAuth({ signInWithPassword: vi.fn().mockResolvedValue(fail("invalid_credentials")) }),
+          form({ ...GOOD, email: " Ada@Example.test" }),
+        ),
+    ],
+  ])("%s returns the email as typed", async (_name, run) => {
+    const result = await run();
+
+    expect(result).toMatchObject({ status: "error", values: { email: expect.stringMatching(/ada@example.test/i) } });
+  });
+
+  it("never returns the password", async () => {
+    const result = await signUp(fakeAuth(), form({ ...GOOD, email: "bad" }));
+
+    expect(JSON.stringify(result)).not.toContain(GOOD.password);
   });
 });
 
@@ -138,7 +164,7 @@ describe("logIn", () => {
 
     const result = await logIn(auth, form(GOOD));
 
-    expect(result).toEqual({ status: "error", message: "Email or password is incorrect." });
+    expect(result).toMatchObject({ status: "error", message: "Email or password is incorrect." });
   });
 
   it("does not apply the sign-up password rule (old accounts may be shorter)", async () => {
@@ -165,7 +191,7 @@ describe("logIn", () => {
 
     const result = await logIn(auth, form(GOOD));
 
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       status: "error",
       message: "Confirm your email first: use the link we sent you.",
     });
