@@ -12,6 +12,9 @@ from pydantic_settings import BaseSettings
 class Settings(BaseSettings):
     database_url: str
     redis_url: str
+    # Base URL of Supabase (local: http://127.0.0.1:55321). Tokens are
+    # verified against {supabase_url}/auth/v1/.well-known/jwks.json.
+    supabase_url: str
     # Each readiness check gets this long before it counts as failed.
     ready_timeout_seconds: float = 2.0
 

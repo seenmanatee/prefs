@@ -11,12 +11,15 @@ from importlib.metadata import version
 from fastapi import FastAPI
 
 from prefs.core import health
+from prefs.core.auth import TokenVerifier
 from prefs.core.config import Settings
 from prefs.core.errors import register_error_handlers
 from prefs.core.request_id import RequestIdMiddleware
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None, *, token_verifier: TokenVerifier | None = None
+) -> FastAPI:
     app = FastAPI(title="prefs API", version=version("prefs-api"))
     app.state.settings = settings or Settings()
 
