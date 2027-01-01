@@ -119,16 +119,14 @@ def test_rejects_attacker_key_that_reuses_the_real_kid(client: TestClient) -> No
 
 
 def test_rejects_alg_none(client: TestClient) -> None:
-    token = jwt.encode(claims(), key=None, algorithm="none")
+    token = jwt.encode(claims(), key="", algorithm="none")
 
     response = client.get("/v1/me", headers=bearer(token))
 
     assert response.status_code == 401
 
 
-def test_rejects_hs256_signed_with_the_public_key(
-    client: TestClient, signing_key: KeyPair
-) -> None:
+def test_rejects_hs256_signed_with_the_public_key(client: TestClient, signing_key: KeyPair) -> None:
     # Classic algorithm confusion: an HS256 token whose HMAC secret is the
     # server's *public* key. Built by hand because PyJWT refuses to sign it.
     public_pem = signing_key.private_key.public_key().public_bytes(

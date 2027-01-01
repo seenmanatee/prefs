@@ -81,6 +81,50 @@ def problem_response(
     return JSONResponse(body, status_code=status, headers=headers, media_type=PROBLEM_JSON)
 
 
+class AppError(Exception):
+    """Base for errors that services raise and clients should see.
+
+    Services raise these (never HTTPException), so business code has no HTTP
+    imports; one handler turns them into problem details.
+    """
+
+    status: HTTPStatus = HTTPStatus.INTERNAL_SERVER_ERROR
+
+    def __init__(self, detail: str | None = None, *, headers: Mapping[str, str] | None = None):
+        super().__init__(detail or self.status.phrase)
+        self.detail = detail
+        self.headers = headers
+
+
+class UnauthorizedError(AppError):
+    status = HTTPStatus.UNAUTHORIZED
+
+    def __init__(self, *, challenge: str = "Bearer") -> None:
+        super().__init__(
+            "Missing or invalid access token.", headers={"WWW-Authenticate": challenge}
+        )
+
+
+class NotFoundError(AppError):
+    """Also used for other users' resources: never confirm they exist."""
+
+    status = HTTPStatus.NOT_FOUND
+
+
+class ConflictError(AppError):
+    status = HTTPStatus.CONFLICT
+
+
+class ServiceUnavailableError(AppError):
+    status = HTTPStatus.SERVICE_UNAVAILABLE
+
+
+async def _app_error(request: Request, exc: Exception) -> JSONResponse:
+    if not isinstance(exc, AppError):
+        raise exc
+    return problem_response(request, exc.status, detail=exc.detail, headers=exc.headers)
+
+
 async def _http_exception(request: Request, exc: Exception) -> JSONResponse:
     if not isinstance(exc, StarletteHTTPException):  # narrows the type for mypy
         raise exc
@@ -110,6 +154,7 @@ async def _unhandled(request: Request, exc: Exception) -> JSONResponse:
 
 
 def register_error_handlers(app: FastAPI) -> None:
+    app.add_exception_handler(AppError, _app_error)
     app.add_exception_handler(StarletteHTTPException, _http_exception)
     app.add_exception_handler(RequestValidationError, _validation_error)
     app.add_exception_handler(Exception, _unhandled)
