@@ -25,7 +25,9 @@ type AuthHeaders = Callable[[uuid.UUID], dict[str, str]]
 
 @pytest.fixture
 def api(db: str, token_verifier: TokenVerifier) -> Iterator[TestClient]:
-    settings = Settings(database_url=db, redis_url="redis://unused", supabase_url="http://auth.test")
+    settings = Settings(
+        database_url=db, redis_url="redis://unused", supabase_url="http://auth.test"
+    )
     with TestClient(create_app(settings, token_verifier=token_verifier)) as client:
         yield client
 

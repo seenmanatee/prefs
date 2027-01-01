@@ -105,6 +105,10 @@ class UnauthorizedError(AppError):
         )
 
 
+class BadRequestError(AppError):
+    status = HTTPStatus.BAD_REQUEST
+
+
 class NotFoundError(AppError):
     """Also used for other users' resources: never confirm they exist."""
 
