@@ -26,6 +26,7 @@ jobs:
     outputs:
       api: ${{ steps.filter.outputs.api }}
       web: ${{ steps.filter.outputs.web }}
+      supabase: ${{ steps.filter.outputs.supabase }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -47,6 +48,9 @@ jobs:
               - package.json
               - pnpm-lock.yaml
               - pnpm-workspace.yaml
+            supabase:
+              - *shared
+              - supabase/**
 
   api:
     name: API · lint, types, unit tests
@@ -99,6 +103,32 @@ jobs:
       - run: make lint-web
       - run: make test-web
       - run: pnpm --filter web build
+
+  e2e:
+    name: End to end · browser journeys on the real stack
+    needs: changes
+    if: needs.changes.outputs.api == 'true' || needs.changes.outputs.web == 'true' || needs.changes.outputs.supabase == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: apps/api/uv.lock
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      # .env from .env.example: local-only values that match this stack.
+      - run: make setup
+      - run: make services
+      - run: make migrate
+      - run: pnpm --filter web exec playwright install --with-deps chromium
+      - run: make e2e
 
   contract:
     name: Contract · generated client is current
@@ -179,7 +209,7 @@ jobs:
   ci-ok:
     name: CI OK
     if: always()
-    needs: [changes, api, api-integration, web, contract, secrets, docker]
+    needs: [changes, api, api-integration, web, e2e, contract, secrets, docker]
     runs-on: ubuntu-latest
     steps:
       - name: Fail if any job failed or was cancelled
