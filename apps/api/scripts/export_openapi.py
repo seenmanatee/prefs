@@ -13,7 +13,13 @@ from prefs.main import create_app
 
 
 def main() -> None:
-    app = create_app(Settings(database_url="postgresql://unused", redis_url="redis://unused"))
+    app = create_app(
+        Settings(
+            database_url="postgresql://unused",
+            redis_url="redis://unused",
+            supabase_url="http://unused",
+        )
+    )
     document = json.dumps(app.openapi(), indent=2, sort_keys=True) + "\n"
     if len(sys.argv) > 1:
         Path(sys.argv[1]).write_text(document)

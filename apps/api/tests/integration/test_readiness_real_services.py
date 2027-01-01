@@ -53,7 +53,9 @@ async def test_redis_check_raises_when_unreachable() -> None:
 
 
 def test_ready_endpoint_is_ok_with_real_services(postgres_url: str, redis_url: str) -> None:
-    app = create_app(Settings(database_url=postgres_url, redis_url=redis_url))
+    app = create_app(
+        Settings(database_url=postgres_url, redis_url=redis_url, supabase_url="http://auth.test")
+    )
 
     with TestClient(app) as client:
         response = client.get("/health/ready")
